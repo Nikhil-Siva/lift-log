@@ -24,16 +24,33 @@ export function energy(o: { live: Session | null; rest: { until: number; total: 
   const base = 0.5 + 0.5 * (all ? done / all : 0), left = o.rest ? Math.max(0, (o.rest.until - o.now) / (o.rest.total * 1000)) : 1;
   return base - (o.rest ? 0.38 * (1 - Math.min(1, left)) : 0);
 }
-/** Writes the accent colours and one shared grain tile where CSS can use them. */
-export function paint(s: Settings) {
-  const root = document.documentElement, [a, b, c, d] = accents(s.temperature / 100);
-  root.style.setProperty('--ha', a); root.style.setProperty('--hb', b); root.style.setProperty('--hc', c); root.style.setProperty('--hd', d);
-  root.toggleAttribute('data-still', !s.motion); root.toggleAttribute('data-plain', !s.gradient);
+/** How see-through the glass is. Untouched, it is solid for people whose device asks for less transparency. */
+export const GLASS = 55;
+const lessClear = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-transparency:reduce)').matches;
+export const glassLevel = (s: Pick<Settings, 'glass'>) => s.glass ?? (lessClear() ? 0 : GLASS);
+export const glassName = (n: number) => (n < 5 ? 'Solid' : n < 40 ? 'Frosted' : n < 75 ? 'Glass' : 'Liquid');
+/** Clearer glass blurs less and shows more colour. In dark mode it also dims what is behind, so white text stays readable. */
+export function frost(level: number, dark: boolean): string {
+  const g = Math.min(1, Math.max(0, level / 100)), over = Math.max(0, g - 0.55);
+  return `blur(${(44 - 33 * g).toFixed(1)}px) saturate(${(dark ? 1 + 0.9 * g : 1.5 - over * 0.5).toFixed(2)}) brightness(${(dark ? 1 - over * 0.9 : 1 + over * 0.2).toFixed(2)})`;
 }
+/** Writes the accent colours and the glass where CSS can use them. */
+export function paint(s: Settings) {
+  const root = document.documentElement, [a, b, c, d] = accents(s.temperature / 100), n = glassLevel(s), put = (k: string, v: string) => root.style.setProperty(k, v);
+  put('--ha', a); put('--hb', b); put('--hc', c); put('--hd', d); put('--g', String(n / 100)); put('--frostd', frost(n, true)); put('--frostl', frost(n, false));
+  root.toggleAttribute('data-still', !s.motion); root.toggleAttribute('data-plain', !s.gradient); root.toggleAttribute('data-solid', n < 3);
+}
+let ratio = 0;
+/** One shared tile of fine film grain. Specks are as small as the screen allows, and neighbours are pushed apart so they don't clump into blotches. Sharper screens show smaller specks, so those get a little more strength. */
 export function makeGrain() {
+  const dpr = devicePixelRatio || 1; if (dpr === ratio) return; ratio = dpr;
   try {
-    const n = 180, c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d')!, d = x.createImageData(n, n);
-    for (let i = 0; i < d.data.length; i += 4) { const v = Math.random(), w = v > 0.5 ? 255 : 0; d.data[i] = d.data[i + 1] = d.data[i + 2] = w; d.data[i + 3] = Math.pow(Math.random(), 1.6) * (w ? 46 : 74); }
-    x.putImageData(d, 0, 0); document.documentElement.style.setProperty('--grain', `url(${c.toDataURL()})`);
+    const n = 192, strong = Math.min(1.6, 0.95 + Math.max(0, dpr - 1.5) * 0.5), at = (x: number, y: number) => ((y + n) % n) * n + ((x + n) % n), v = Float32Array.from({ length: n * n }, () => Math.random());
+    const c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d')!, d = x.createImageData(n, n);
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      let near = 0; for (let q = -1; q <= 1; q++) for (let p = -1; p <= 1; p++) near += v[at(i + p, j + q)];
+      const e = (v[at(i, j)] - 0.5 - (near / 9 - 0.5) * 0.8) * strong, k = at(i, j) * 4; d.data[k] = d.data[k + 1] = d.data[k + 2] = e > 0 ? 255 : 0; d.data[k + 3] = Math.min(110, Math.abs(e) * (e > 0 ? 50 : 80));
+    }
+    x.putImageData(d, 0, 0); const root = document.documentElement.style; root.setProperty('--grain', `url(${c.toDataURL()})`); root.setProperty('--gs', `${(n * Math.max(1 / dpr, 0.5)).toFixed(3)}px`);
   } catch { /* no canvas: the interface is simply smooth */ }
 }
