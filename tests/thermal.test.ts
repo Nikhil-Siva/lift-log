@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { accents, energy, frost, GLASS, glassLevel, glassName } from '../src/lib/thermal';
+import { accents, energy, frost, GLASS, glassLevel, glassName, GRAIN, grainName, grit } from '../src/lib/thermal';
 import { startSession } from '../src/lib/engine';
 import { builtIn } from '../src/lib/exercises';
 import { buildProgram } from '../src/lib/templates';
@@ -14,4 +14,8 @@ describe('glass', () => {
   it('uses the normal look until someone moves the slider', () => { expect(glassLevel({ glass: null })).toBe(GLASS); expect(glassLevel({ glass: 0 })).toBe(0); expect(glassLevel({ glass: 100 })).toBe(100); });
   it('names every part of the slider', () => expect([0, 20, 55, 90].map(glassName)).toEqual(['Solid', 'Frosted', 'Glass', 'Liquid']));
   it('gets clearer step by step, and never leaves the safe range', () => { const read = (n: number, dark: boolean) => frost(n, dark).match(/[\d.]+/g)!.map(Number); for (const dark of [true, false]) for (let n = 1; n <= 100; n++) { const [b, s, l] = read(n, dark); expect(b).toBeLessThan(read(n - 1, dark)[0]); expect(b).toBeGreaterThan(10); expect(s).toBeGreaterThanOrEqual(1); expect(l).toBeGreaterThan(0.5); } expect(frost(-5, true)).toBe(frost(0, true)); expect(frost(400, true)).toBe(frost(100, true)); });
+});
+describe('grain', () => {
+  it('leaves the usual look alone in the middle', () => { const g = grit(GRAIN, 2); expect(g).toEqual({ speck: 0.5, strength: 1, frost: 0 }); expect(grainName(GRAIN)).toBe('Fine'); });
+  it('is gone at the bottom and only ever grows', () => { expect(grit(0, 2).strength).toBe(0); for (const dpr of [1, 1.5, 3]) for (let n = 1; n <= 100; n++) { const a = grit(n - 1, dpr), b = grit(n, dpr); expect(b.speck).toBeGreaterThanOrEqual(a.speck); expect(b.strength).toBeGreaterThanOrEqual(a.strength); expect(b.frost).toBeGreaterThanOrEqual(a.frost); expect(b.speck).toBeGreaterThanOrEqual(1 / dpr); } });
 });

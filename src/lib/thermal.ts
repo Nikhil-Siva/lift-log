@@ -34,23 +34,32 @@ export function frost(level: number, dark: boolean): string {
   const g = Math.min(1, Math.max(0, level / 100)), over = Math.max(0, g - 0.55);
   return `blur(${(44 - 33 * g).toFixed(1)}px) saturate(${(dark ? 1 + 0.9 * g : 1.5 - over * 0.5).toFixed(2)}) brightness(${(dark ? 1 - over * 0.9 : 1 + over * 0.2).toFixed(2)})`;
 }
-/** Writes the accent colours and the glass where CSS can use them. */
+export const GRAIN = 40;
+export const grainName = (n: number) => (n < 3 ? 'None' : n < 25 ? 'Faint' : n < 55 ? 'Fine' : n < 80 ? 'Frosted' : 'Coarse');
+/** Up to the usual level only the strength changes. Past it, specks also grow and start to frost the glass itself.
+    speck: size in CSS pixels, never smaller than the screen can draw. strength: 1 is the usual look. frost: grain on the cards. */
+export function grit(level: number, dpr: number) {
+  const n = Math.min(100, Math.max(0, level)), over = Math.max(0, n - GRAIN) / (100 - GRAIN);
+  return { speck: Math.max(1 / dpr, 0.5) * (1 + over * 1.7), strength: n < 3 ? 0 : Math.min(1, n / GRAIN) + over * 0.7, frost: over * 0.55 };
+}
+/** Writes the accent colours, the grain and the glass where CSS can use them. */
 export function paint(s: Settings) {
   const root = document.documentElement, [a, b, c, d] = accents(s.temperature / 100), n = glassLevel(s), put = (k: string, v: string) => root.style.setProperty(k, v);
   put('--ha', a); put('--hb', b); put('--hc', c); put('--hd', d); put('--g', String(n / 100)); put('--frostd', frost(n, true)); put('--frostl', frost(n, false));
+  const g = grit(s.grain, devicePixelRatio || 1); put('--gs', `${(TILE * g.speck).toFixed(2)}px`); put('--gk', g.strength.toFixed(3)); put('--gf', g.frost.toFixed(3));
   root.toggleAttribute('data-still', !s.motion); root.toggleAttribute('data-plain', !s.gradient); root.toggleAttribute('data-solid', n < 3);
 }
-let ratio = 0;
+const TILE = 192; let ratio = 0;
 /** One shared tile of fine film grain. Specks are as small as the screen allows, and neighbours are pushed apart so they don't clump into blotches. Sharper screens show smaller specks, so those get a little more strength. */
 export function makeGrain() {
   const dpr = devicePixelRatio || 1; if (dpr === ratio) return; ratio = dpr;
   try {
-    const n = 192, strong = Math.min(1.6, 0.95 + Math.max(0, dpr - 1.5) * 0.5), at = (x: number, y: number) => ((y + n) % n) * n + ((x + n) % n), v = Float32Array.from({ length: n * n }, () => Math.random());
+    const n = TILE, strong = Math.min(1.6, 0.95 + Math.max(0, dpr - 1.5) * 0.5), at = (x: number, y: number) => ((y + n) % n) * n + ((x + n) % n), v = Float32Array.from({ length: n * n }, () => Math.random());
     const c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d')!, d = x.createImageData(n, n);
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
       let near = 0; for (let q = -1; q <= 1; q++) for (let p = -1; p <= 1; p++) near += v[at(i + p, j + q)];
       const e = (v[at(i, j)] - 0.5 - (near / 9 - 0.5) * 0.8) * strong, k = at(i, j) * 4; d.data[k] = d.data[k + 1] = d.data[k + 2] = e > 0 ? 255 : 0; d.data[k + 3] = Math.min(110, Math.abs(e) * (e > 0 ? 50 : 80));
     }
-    x.putImageData(d, 0, 0); const root = document.documentElement.style; root.setProperty('--grain', `url(${c.toDataURL()})`); root.setProperty('--gs', `${(n * Math.max(1 / dpr, 0.5)).toFixed(3)}px`);
+    x.putImageData(d, 0, 0); document.documentElement.style.setProperty('--grain', `url(${c.toDataURL()})`);
   } catch { /* no canvas: the interface is simply smooth */ }
 }
