@@ -3,11 +3,11 @@ import { allRecords, clearRecords, kvGet, kvSet, putRecords } from './idb';
 import { builtIn, BUILT_IN } from './exercises';
 import type { BodyLog, Exercise, Kind, Program, Rec, Session, Settings } from './types';
 
-export const DEFAULTS: Settings = { id: 'me', onboarded: false, name: '', unit: 'kg', theme: 'auto', figure: 'male', activeProgramId: null, goal: 'muscle', level: 'some', equipment: 'gym', sound: true, barKg: 20, step: 2.5 };
+export const DEFAULTS: Settings = { id: 'me', onboarded: false, name: '', unit: 'kg', theme: 'auto', figure: 'male', activeProgramId: null, goal: 'muscle', level: 'some', equipment: 'gym', sound: true, barKg: 20, step: 2.5, gradient: true, temperature: 58, reactive: true, motion: true };
 export interface State {
   ready: boolean; settings: Settings; programs: Program[]; sessions: Session[]; body: BodyLog[]; custom: Exercise[];
   live: Session | null; rest: { until: number; total: number } | null; toast: { id: number; text: string; undo?: () => void } | null;
-  recovery?: boolean;
+  recovery?: boolean; burst?: number; planDay?: number | null;
   sync: { mode: 'device' | 'account' | 'claude'; status: 'idle' | 'syncing' | 'offline' | 'error'; email?: string; at?: number; message?: string };
 }
 let recs = new Map<string, Rec>();

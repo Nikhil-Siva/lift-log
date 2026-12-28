@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useId } from 'react';
 import raw from '../data/bodies.json';
 import type { Muscle } from '../lib/types';
 // Anatomy paths: react-native-body-highlighter by Hicham ELABBASSI, MIT licence (see THIRD_PARTY.md).
@@ -14,12 +14,14 @@ export const shows = (m: Muscle[], side: 'front' | 'back') => m.some((x) => (sid
 
 export const Body = memo(function Body({ side, primary, secondary = [], figure = 'male', label }: { side: 'front' | 'back'; primary: Muscle[]; secondary?: Muscle[]; figure?: 'male' | 'female'; label?: string }) {
   const map = side === 'front' ? FRONT : BACK, hit = (m: Muscle[]) => new Set(m.flatMap((x) => map[x] ?? []));
-  const p = hit(primary), s = hit(secondary);
+  const p = hit(primary), s = hit(secondary), id = useId().replace(/\W/g, '');
   return (
     <svg viewBox={BOX[figure][side]} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
-      {BODIES[figure][side].map(([slug, ds]) => (
-        <path key={slug} d={ds.join(' ')} fill={p.has(slug) ? 'var(--mag)' : s.has(slug) ? 'var(--mag2)' : slug === 'head' || slug === 'hair' ? 'var(--bone2)' : 'var(--bone)'} />
-      ))}
+      {/* A thermal picture: main muscles run hot, assisting muscles stay cool. Fixed colours, so the meaning never changes with the temperature setting. */}
+      <defs><radialGradient id={'h' + id} cx=".5" cy=".42" r=".62"><stop offset="0" stopColor="#ffd65a" /><stop offset=".42" stopColor="#ff9330" /><stop offset="1" stopColor="#ff4a34" /></radialGradient>
+        <radialGradient id={'c' + id} cx=".5" cy=".42" r=".65"><stop offset="0" stopColor="#6fdcff" /><stop offset="1" stopColor="#5a63f2" /></radialGradient></defs>
+      {BODIES[figure][side].map(([slug, ds]) => <path key={slug} d={ds.join(' ')} fill={slug === 'head' || slug === 'hair' ? 'var(--bone2)' : 'var(--bone)'} stroke="var(--boneline)" strokeWidth="2" />)}
+      {BODIES[figure][side].map(([slug, ds]) => (p.has(slug) || s.has(slug)) && <path key={slug + [...p].join()} className={p.has(slug) ? 'mus' : 'mus two2'} d={ds.join(' ')} fill={`url(#${p.has(slug) ? 'h' : 'c'}${id})`} />)}
     </svg>
   );
 });

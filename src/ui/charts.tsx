@@ -21,9 +21,9 @@ export function LineChart({ data, unit, label, h = 190 }: { data: Pt[]; unit: st
       <svg height={h} viewBox={`0 0 ${w} ${h}`}>
         {ticks.map((t) => <g key={t}><line x1={L} x2={w - R} y1={y(t)} y2={y(t)} stroke="var(--line)" /><text x={L - 8} y={y(t) + 4} textAnchor="end">{t.toLocaleString('en')}</text></g>)}
         <text x={x(t0)} y={h - 5} textAnchor={t1 === t0 ? 'middle' : 'start'}>{date(t0, { day: 'numeric', month: 'short' })}</text>{t1 !== t0 && <text x={x(t1)} y={h - 5} textAnchor="end">{date(t1, { day: 'numeric', month: 'short' })}</text>}
-        {data.length > 1 && <><path d={`${path}L${x(t1)} ${y(lo)}L${x(t0)} ${y(lo)}Z`} fill="var(--mag)" opacity=".1" /><path d={path} fill="none" stroke="var(--mag)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" /></>}
+        {data.length > 1 && <><path d={`${path}L${x(t1)} ${y(lo)}L${x(t0)} ${y(lo)}Z`} fill="var(--mag)" opacity=".14" className="ar" /><path className="ln" pathLength={1} key={path.length + label} d={path} fill="none" stroke="var(--mag)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" /></>}
         {cur && <line x1={x(cur.t)} x2={x(cur.t)} y1={T} y2={h - B} stroke="var(--ink2)" />}
-        <circle cx={x((cur ?? data[last]).t)} cy={y((cur ?? data[last]).v)} r="5" fill="var(--mag)" stroke="var(--solid)" strokeWidth="2" />
+        <circle cx={x((cur ?? data[last]).t)} cy={y((cur ?? data[last]).v)} r="5" fill="var(--mag)" stroke="var(--bg)" strokeWidth="2" />
       </svg>
       {cur && <div className="tip" style={{ left: Math.max(60, Math.min(w - 60, x(cur.t))), top: y(cur.v) - 12 }}><b>{cur.v.toLocaleString('en')} {unit}</b>{cur.note ? cur.note + ', ' : ''}{date(cur.t, { day: 'numeric', month: 'short', year: '2-digit' })}</div>}
     </div>
@@ -38,7 +38,7 @@ export function Columns({ data, unit, label, h = 170 }: { data: Pt[]; unit: stri
       <svg height={h} viewBox={`0 0 ${w} ${h}`}>
         {ticks.map((t) => <g key={t}><line x1={L} x2={w} y1={y(t)} y2={y(t)} stroke="var(--line)" /><text x={L - 8} y={y(t) + 4} textAnchor="end">{k(t)}</text></g>)}
         {data.map((d, i) => { const X = L + band * i + (band - bw) / 2, Y = y(d.v), H = h - B - Y, r = Math.min(4, H); return <g key={d.t} onPointerEnter={() => setAt(i)} onPointerDown={() => setAt(i)}>
-          <rect x={L + band * i} y={T} width={band} height={h - T - B} fill="transparent" />{H > 0 && <path d={`M${X} ${h - B}V${Y + r}Q${X} ${Y} ${X + r} ${Y}H${X + bw - r}Q${X + bw} ${Y} ${X + bw} ${Y + r}V${h - B}Z`} fill="var(--mag)" opacity={at == null || at === i ? 1 : 0.5} />}
+          <rect x={L + band * i} y={T} width={band} height={h - T - B} fill="transparent" />{H > 0 && <path className="colm" style={{ animationDelay: `${i * 18}ms` }} d={`M${X} ${h - B}V${Y + r}Q${X} ${Y} ${X + r} ${Y}H${X + bw - r}Q${X + bw} ${Y} ${X + bw} ${Y + r}V${h - B}Z`} fill={`color-mix(in oklab, var(--hb) ${Math.round(100 * Math.max(0, d.v / hi * 2 - 1))}%, var(--hc))`} opacity={at == null || at === i ? 1 : 0.5} />}
           {(i === 0 || i === data.length - 1) && <text x={i ? w : L} y={h - 5} textAnchor={i ? 'end' : 'start'}>{date(d.t, { day: 'numeric', month: 'short' })}</text>}</g>; })}
       </svg>
       {at != null && data[at] && <div className="tip" style={{ left: Math.max(70, Math.min(w - 70, L + band * (at + 0.5))), top: Math.max(44, y(data[at].v) - 8) }}><b>{data[at].v.toLocaleString('en')} {unit}</b>week of {date(data[at].t, { day: 'numeric', month: 'short' })}</div>}

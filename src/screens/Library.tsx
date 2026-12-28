@@ -8,10 +8,11 @@ import { uid } from '../lib/templates';
 import type { Equipment, Exercise, Grade, Muscle } from '../lib/types';
 import { Body } from '../ui/Body';
 import { LineChart } from '../ui/charts';
-import { Sheet } from '../ui/kit';
+import { Pick, Sheet } from '../ui/kit';
 
 const GROUPS: [string, string, Muscle[]][] = [['all', 'All', []], ['chest', 'Chest', ['chest']], ['back', 'Back', ['lats', 'upper_back', 'traps', 'lower_back']], ['delts', 'Shoulders', ['front_delts', 'side_delts', 'rear_delts']], ['biceps', 'Biceps', ['biceps']], ['triceps', 'Triceps', ['triceps']], ['forearms', 'Forearms', ['forearms']], ['abs', 'Abs', ['abs']], ['legs', 'Legs', ['quads', 'hamstrings', 'glutes', 'calves', 'adductors']]];
-export function GradeTag({ g }: { g?: Grade }) { return g ? <span className={`tag ${g}`}><i />{GRADES[g].label}</span> : null; }
+const BRIEF: Record<Grade, string> = { direct: 'Study', indirect: 'Indirect', coach: 'Coach' };
+export function GradeTag({ g, brief }: { g?: Grade; brief?: boolean }) { return g ? <span className={`tag ${g}`} title={GRADES[g].label}><i />{brief ? BRIEF[g] : GRADES[g].label}</span> : null; }
 
 function List({ onPick, like }: { onPick: (id: string) => void; like?: string }) {
   const custom = useStore((s) => s.custom), used = useStore((s) => s.sessions), src = like ? exercise(like) : undefined;
@@ -25,10 +26,10 @@ function List({ onPick, like }: { onPick: (id: string) => void; like?: string })
   }, [q, g, eq, only, custom, freq, like]);
   return <div className="col"><div className="search"><Search size={19} /><input type="search" aria-label="Search exercises" placeholder="Search exercises" value={q} onChange={(e) => { setQ(e.target.value); setN(40); }} /></div>
     <div className="scroll" role="group" aria-label="Muscle">{GROUPS.map(([k, t]) => <button key={k} className="chip" aria-pressed={g === k} onClick={() => { setG(k); setN(40); }}>{t}</button>)}</div>
-    <div className="row wrap"><button className="chip" aria-pressed={only} onClick={() => setOnly(!only)}>With sources</button><select className="chip" aria-label="Equipment" value={eq} onChange={(e) => setEq(e.target.value as Equipment | '')}><option value="">Any equipment</option>{Object.entries(EQUIPMENT).map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select><button className="chip" onClick={() => setMake(true)}><Plus size={15} />Create</button></div>
+    <div className="scroll"><button className="chip" aria-pressed={only} onClick={() => setOnly(!only)}>With sources</button><Pick className="chip" aria-label="Equipment" value={eq} onChange={(e) => setEq(e.target.value as Equipment | '')}><option value="">Any equipment</option>{Object.entries(EQUIPMENT).map(([k, t]) => <option key={k} value={k}>{t}</option>)}</Pick><button className="chip" onClick={() => setMake(true)}><Plus size={15} />Create</button></div>
     <p className="sm dim">{found.length} exercises</p>
-    <div className="list">{found.slice(0, n).map((e) => <button className="lrow" key={e.id} onClick={() => onPick(e.id)}><span className="grow"><h3>{e.name}</h3><span className="sm dim">{e.primary.map((m) => MUSCLES[m]).join(', ')} · {EQUIPMENT[e.equipment]}</span></span>{e.custom ? <span className="tag">Yours</span> : <GradeTag g={e.grade} />}</button>)}</div>
-    {!found.length && <div className="empty"><p>Nothing matches. Clear a filter or create your own.</p></div>}{found.length > n && <button className="btn ghost" onClick={() => setN(n + 60)}>Show more</button>}
+    <div className="list card" style={{ paddingBlock: 4 }}>{found.slice(0, n).map((e) => <button className="lrow" key={e.id} onClick={() => onPick(e.id)}><span className="grow"><h3>{e.name}</h3><span className="sm dim">{e.primary.map((m) => MUSCLES[m]).join(', ')} · {EQUIPMENT[e.equipment]}</span></span>{e.custom ? <span className="tag">Yours</span> : <GradeTag g={e.grade} brief />}</button>)}</div>
+    {!found.length && <div className="card empty"><p>Nothing matches. Clear a filter or create your own.</p></div>}{found.length > n && <button className="btn ghost" onClick={() => setN(n + 60)}>Show more</button>}
     {make && <CustomSheet name={q} onClose={() => setMake(false)} onDone={(id) => { setMake(false); onPick(id); }} />}</div>;
 }
 export const Picker = ({ title, onPick, onClose, like }: { title: string; onPick: (id: string) => void; onClose: () => void; like?: string }) => <Sheet title={title} onClose={onClose}><List onPick={onPick} like={like} /></Sheet>;
@@ -44,7 +45,7 @@ export function ExerciseSheet({ id, onClose }: { id: string; onClose: () => void
   if (!e) return <Sheet title="Exercise removed" onClose={onClose}><p className="dim">This custom exercise was deleted. Your logged sets are still saved.</p></Sheet>;
   const pts = h.filter((x) => bestE1rm(x.entry) > 0).map((x) => ({ t: x.at, v: Math.round(toUnit(bestE1rm(x.entry), u)), note: workSets(x.entry).map((s) => `${toUnit(s.kg ?? 0, u)}×${s.reps}`).join(' ') }));
   return <Sheet title={e.name} onClose={onClose}><div className="col gap20">
-    <div className="bodies" style={{ background: 'var(--page)', borderRadius: 28, padding: '16px 0' }}><Body side="front" primary={e.primary} secondary={e.secondary} figure={fig} label={`Front: works ${e.primary.map((m) => MUSCLES[m]).join(', ')}`} /><Body side="back" primary={e.primary} secondary={e.secondary} figure={fig} /></div>
+    <div className="bodies stage"><Body side="front" primary={e.primary} secondary={e.secondary} figure={fig} label={`Front: works ${e.primary.map((m) => MUSCLES[m]).join(', ')}`} /><Body side="back" primary={e.primary} secondary={e.secondary} figure={fig} /></div>
     <div className="row wrap gap6"><GradeTag g={e.grade} />{e.primary.map((m) => <span className="tag" key={m}>{MUSCLES[m]}</span>)}<span className="tag">{EQUIPMENT[e.equipment]}</span></div>
     {e.why && <div className="col gap6"><h3>Why it’s here</h3><p>{e.why}</p>{e.sources?.map((s) => <a key={s.url} className="sm row gap6" href={s.url} target="_blank" rel="noreferrer">{s.label}<ExternalLink size={14} /></a>)}</div>}
     {!!e.cues?.length && <div className="col gap6"><h3>How to do it</h3><ul className="list">{e.cues.map((c) => <li key={c} style={{ padding: '9px 0' }}>{c}</li>)}</ul></div>}
@@ -58,7 +59,7 @@ function CustomSheet({ from, name = '', onClose, onDone }: { from?: Exercise; na
   const [n, setN] = useState(from?.name ?? name), [p, setP] = useState<Muscle[]>(from?.primary ?? []), [s, setS] = useState<Muscle[]>(from?.secondary ?? []), [eq, setEq] = useState<Equipment>(from?.equipment ?? 'machine'), [c, setC] = useState(from?.cues?.join('\n') ?? '');
   const flip = (m: Muscle) => (p.includes(m) ? (setP(p.filter((x) => x !== m)), setS([...s, m])) : s.includes(m) ? setS(s.filter((x) => x !== m)) : setP([...p, m]));
   return <Sheet title={from ? 'Edit exercise' : 'New exercise'} onClose={onClose}><form className="col gap20" onSubmit={(e) => { e.preventDefault(); const id = from?.id ?? 'c-' + uid(); save('exercise', { id, name: n.trim(), primary: p, secondary: s, equipment: eq, compound: p.length + s.length > 1, cues: c.split('\n').map((x) => x.trim()).filter(Boolean), custom: true } satisfies Exercise); onDone(id); }}>
-    <label className="field">Name<input id="cxname" value={n} maxLength={60} onChange={(e) => setN(e.target.value)} required /></label><label className="field">Equipment<select id="cxeq" value={eq} onChange={(e) => setEq(e.target.value as Equipment)}>{Object.entries(EQUIPMENT).map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
+    <label className="field">Name<input id="cxname" value={n} maxLength={60} onChange={(e) => setN(e.target.value)} required /></label><label className="field">Equipment<Pick id="cxeq" value={eq} onChange={(e) => setEq(e.target.value as Equipment)}>{Object.entries(EQUIPMENT).map(([k, t]) => <option key={k} value={k}>{t}</option>)}</Pick></label>
     <div className="col gap6"><p className="sm dim">Muscles. Tap once for main, twice for assisting.</p><div className="row wrap gap6">{(Object.keys(MUSCLES) as Muscle[]).map((m) => <button type="button" key={m} className="chip" aria-pressed={p.includes(m)} style={s.includes(m) ? { borderColor: 'var(--mag)' } : undefined} onClick={() => flip(m)}>{MUSCLES[m]}{s.includes(m) ? ' (assist)' : ''}</button>)}</div></div>
     <label className="field">Cues, one per line<textarea id="cxcues" rows={3} maxLength={600} value={c} onChange={(e) => setC(e.target.value)} /></label><button className="btn full" disabled={!n.trim() || !p.length}>Save exercise</button></form></Sheet>;
 }

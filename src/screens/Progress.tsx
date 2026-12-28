@@ -5,7 +5,7 @@ import { addDays, bestE1rm, dayKey, exerciseHistory, fromKey, inWeek, sessionVol
 import { date, fromUnit, toUnit, useUnits } from '../lib/format';
 import type { BodyLog } from '../lib/types';
 import { Columns, Heat, LineChart, VolumeBars } from '../ui/charts';
-import { NumInput, Seg, Sheet } from '../ui/kit';
+import { NumInput, Pick, Seg, Sheet } from '../ui/kit';
 
 const R = { '4': '4 weeks', '12': '12 weeks', '52': 'Year' } as const;
 export function Progress() {
@@ -21,7 +21,7 @@ export function Progress() {
   return <div className="col gap20"><h1>Progress</h1>
     {!sessions.length ? <><div className="card empty"><h2>Your charts start with one workout</h2><p className="dim">Strength, weekly sets, records and consistency all build from what you log.</p><a className="btn" href="#today">Go to today</a></div>{bodyCard}</> : <>
       <Seg label="Time range" value={rg} set={setRg} options={Object.entries(R) as [keyof typeof R, string][]} />
-      <div className="two"><section className="card wide"><div className="row between wrap"><div><h2>Strength</h2><p className="sm dim">Estimated one-rep max, {u}{change ? `. ${change > 0 ? 'Up' : 'Down'} ${Math.abs(change)} ${u} in this range` : ''}</p></div>{id && <select className="chip" aria-label="Exercise" style={{ maxWidth: 230 }} value={id} onChange={(e) => setEx(e.target.value)}>{used.map((x) => <option key={x} value={x}>{exercise(x)?.name ?? 'Removed exercise'}</option>)}</select>}</div>{pts.length ? <LineChart data={pts} unit={u} label={`Estimated max, ${exercise(id!)?.name}`} h={220} /> : <p className="dim" style={{ marginTop: 12 }}>No weighted sets in this range.</p>}</section>
+      <div className="two"><section className="card wide"><div className="row between wrap"><div><h2>Strength</h2><p className="sm dim">Estimated one-rep max, {u}{change ? `. ${change > 0 ? 'Up' : 'Down'} ${Math.abs(change)} ${u} in this range` : ''}</p></div>{id && <Pick className="chip" aria-label="Exercise" value={id} onChange={(e) => setEx(e.target.value)}>{used.map((x) => <option key={x} value={x}>{exercise(x)?.name ?? 'Removed exercise'}</option>)}</Pick>}</div>{pts.length ? <LineChart data={pts} unit={u} label={`Estimated max, ${exercise(id!)?.name}`} h={220} /> : <p className="dim" style={{ marginTop: 12 }}>No weighted sets in this range.</p>}</section>
         <section className="card"><h2>Sets per muscle</h2><p className="sm dim" style={{ margin: '4px 0 12px' }}>Average per training week</p><VolumeBars v={vol} /></section>
         <div className="col gap20"><section className="card"><h2>Weight lifted each week</h2><p className="sm dim">{u}, warm-ups left out</p><Columns data={ton} unit={u} label="Weight lifted each week" /></section>
           <section className="card"><h2>Consistency</h2><p className="sm dim" style={{ margin: '4px 0 12px' }}>{sessions.length} workouts in total. Last 18 weeks shown.</p><Heat days={new Set(sessions.map((s) => dayKey(s.startedAt)))} /></section></div>

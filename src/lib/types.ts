@@ -34,6 +34,8 @@ export interface Settings {
   id: 'me'; onboarded: boolean; name: string; unit: 'kg'|'lb'; theme: 'auto'|'light'|'dark'; figure: 'male'|'female';
   activeProgramId: string|null; goal: 'muscle'|'strength'|'general'; level: 'new'|'some'|'advanced'; equipment: 'gym'|'dumbbells';
   sound: boolean; barKg: number; step: number;
+  /** Look: thermal gradient on or off, 0 (ice) to 100 (furnace), whether training warms it, and whether things move. */
+  gradient: boolean; temperature: number; reactive: boolean; motion: boolean;
 }
 export type Kind = 'program'|'session'|'exercise'|'body'|'settings';
 export interface Rec<T = unknown> { key: string; kind: Kind; id: string; data: T|null; updatedAt: number; deleted: boolean; dirty: boolean }
