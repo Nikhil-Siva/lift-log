@@ -17,7 +17,13 @@ html{height:100%;-webkit-text-size-adjust:100%;background:var(--bg)}
 body{margin:0;min-height:100%;color:var(--ink);font:400 16px/1.45 'Outfit Variable',Outfit,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
 #root{min-height:100dvh;position:relative;isolation:isolate}
 .back{position:fixed;inset:0;height:100lvh;z-index:-1;pointer-events:none;background:var(--bg)}
-.back canvas{position:absolute;inset:0;width:100%;height:100%;animation:show 1.2s var(--ease) both}.back i{position:absolute;inset:0;background:var(--grain) 0 0/120px;opacity:.85}[data-mode=light] .back i{opacity:.42}[data-plain] .back i{opacity:.35}
+.back canvas{position:absolute;inset:0;width:100%;height:100%;animation:show 1.2s var(--ease) both}.back canvas[hidden]{display:none}
+.back b::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,#0009 0 1px,#0000 9px 38px,#0009 46px)}
+.back b{position:absolute;inset:0;opacity:.62;animation:show 1.2s var(--ease) both}
+.back b::before{content:'';position:absolute;inset:-12%;z-index:-1;background:radial-gradient(38% 24% at 78% 45%,var(--hb),#0000),radial-gradient(56% 34% at 72% 42%,var(--hc),#0000),radial-gradient(80% 46% at 62% 38%,var(--hd),#0000),radial-gradient(60% 34% at 4% 78%,var(--hd),#0000);animation:drift 16s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(-7%,4%) scale(1.06)}}
+[data-mode=light] .back b{opacity:.34}[data-mode=light] .back b::after{background:repeating-linear-gradient(90deg,#fff9 0 1px,#fff0 9px 38px,#fff9 46px)}
+.back i{position:absolute;inset:0;background:var(--grain) 0 0/120px;opacity:.85}[data-mode=light] .back i{opacity:.42}[data-plain] .back i{opacity:.35}
 h1,h2,h3,p{margin:0}h1{font-weight:350;font-size:clamp(34px,6vw,46px);line-height:1.05;letter-spacing:-.025em;text-wrap:balance}
 h2{font-weight:500;font-size:20px;line-height:1.2;letter-spacing:-.012em}h3{font-weight:500;font-size:16px;line-height:1.25}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit;touch-action:manipulation}button:disabled{opacity:.4;cursor:default}

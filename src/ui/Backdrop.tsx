@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { getState, activeProgram, useStore } from '../lib/store';
 import { inWeek, weekStart } from '../lib/engine';
 import { energy } from '../lib/thermal';
@@ -39,13 +39,14 @@ void main(){
 
 export function Backdrop({ view }: { view: string }) {
   const ref = useRef<HTMLCanvasElement>(null), on = useStore((s) => s.settings.gradient), motion = useStore((s) => s.settings.motion), v = useRef(view); v.current = view;
+  const [flat, setFlat] = useState(false), [gen, setGen] = useState(0); // flat: no WebGL here, so CSS paints the heat instead
   const wake = useRef<() => void>(() => {});
   useStore((s) => s.settings.temperature + (s.live ? 1000 : 0) + (s.rest ? 5000 : 0) + s.sessions.length * 1e4); // redraw a still background when any of these change
   useEffect(() => wake.current());
   useEffect(() => {
-    const cv = ref.current; if (!on || !cv) return; const gl = cv.getContext('webgl', { antialias: false, alpha: false, depth: false, powerPreference: 'low-power' }); if (!gl) return;
+    const cv = ref.current; if (!on || !cv) return; const gl = cv.getContext('webgl', { antialias: false, alpha: false, depth: false, powerPreference: 'low-power' }); if (!gl) { setFlat(true); return; }
     const sh = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return s; };
-    const pr = gl.createProgram()!; gl.attachShader(pr, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return; gl.useProgram(pr);
+    const pr = gl.createProgram()!; gl.attachShader(pr, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { setFlat(true); return; } setFlat(false); gl.useProgram(pr);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'p'); gl.vertexAttribPointer(gl.getAttribLocation(pr, 'p'), 2, gl.FLOAT, false, 0, 0);
     const u = (n: string) => gl.getUniformLocation(pr, n), U = { r: u('r'), t: u('t'), temp: u('temp'), e: u('e'), light: u('light'), asp: u('asp'), ribs: u('ribs'), focus: u('focus'), dim: u('dim') };
     let raf = 0, last = 0, slow = 0, scale = 1, dead = false; const still = matchMedia('(prefers-reduced-motion:reduce)'), cur = { temp: -1, e: 0, focus: 0, dim: 0 };
@@ -62,10 +63,10 @@ export function Backdrop({ view }: { view: string }) {
     const loop = (now: number) => { if (dead) return; if (!moving()) { raf = 0; draw(now); return; } raf = requestAnimationFrame(loop); const dt = now - last; if (dt < 31) return; if (last && dt < 400) { sum += dt; if (++count === 90) { if (sum / count > 48) { slow++; scale = 0.5; size(); } sum = count = 0; } } last = now; draw(now); }; // weak phones get a smaller, then a still, picture
     const go = () => { if (!raf && !dead && document.visibilityState === 'visible') { last = 0; raf = requestAnimationFrame(loop); } };
     const vis = () => { if (document.visibilityState === 'visible') go(); else { cancelAnimationFrame(raf); raf = 0; } };
-    const lost = (e: Event) => { e.preventDefault(); dead = true; cancelAnimationFrame(raf); cv.style.opacity = '0'; };
+    const lost = (e: Event) => { e.preventDefault(); dead = true; cancelAnimationFrame(raf); setFlat(true); }, back = () => setGen((n) => n + 1); // phones drop the picture of an app left in the background; start a fresh one when they give it back
     size(); go(); wake.current = go; const ro = new ResizeObserver(() => { size(); if (!raf) go(); }); ro.observe(cv); const mo = new MutationObserver(go); mo.observe(document.documentElement, { attributeFilter: ['data-mode'] });
-    document.addEventListener('visibilitychange', vis); cv.addEventListener('webglcontextlost', lost); const sc = () => { if (!moving()) go(); }; addEventListener('scroll', sc, { passive: true });
-    return () => { dead = true; cancelAnimationFrame(raf); ro.disconnect(); mo.disconnect(); document.removeEventListener('visibilitychange', vis); cv.removeEventListener('webglcontextlost', lost); removeEventListener('scroll', sc); wake.current = () => {}; };
-  }, [on, motion]);
-  return <div className="back" aria-hidden="true">{on && <canvas ref={ref} key={String(motion)} />}<i /></div>;
+    document.addEventListener('visibilitychange', vis); cv.addEventListener('webglcontextlost', lost); cv.addEventListener('webglcontextrestored', back); const sc = () => { if (!moving()) go(); }; addEventListener('scroll', sc, { passive: true });
+    return () => { dead = true; cancelAnimationFrame(raf); ro.disconnect(); mo.disconnect(); document.removeEventListener('visibilitychange', vis); cv.removeEventListener('webglcontextlost', lost); cv.removeEventListener('webglcontextrestored', back); removeEventListener('scroll', sc); wake.current = () => {}; };
+  }, [on, motion, gen]);
+  return <div className="back" aria-hidden="true">{on && flat && <b />}{on && <canvas ref={ref} key={`${motion}${gen}`} hidden={flat} />}<i /></div>;
 }
