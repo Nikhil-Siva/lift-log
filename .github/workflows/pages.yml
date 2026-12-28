@@ -1,5 +1,5 @@
-# Free hosting on GitHub Pages. Off until the repository variable PAGES is set to "true"
-# and Settings > Pages > Source is set to "GitHub Actions". Needs a public repo on GitHub's free plan.
+# Publishes the app to https://nikhil-siva.github.io/lift-log/ on every push to main.
+# Needs Settings > Pages > Source set to "GitHub Actions", and a public repo on GitHub's free plan.
 name: pages
 on:
   push: { branches: [main] }
@@ -8,7 +8,6 @@ permissions: { contents: read, pages: write, id-token: write }
 concurrency: { group: pages, cancel-in-progress: true }
 jobs:
   deploy:
-    if: vars.PAGES == 'true'
     runs-on: ubuntu-latest
     environment: { name: github-pages, url: '${{ steps.out.outputs.page_url }}' }
     steps:

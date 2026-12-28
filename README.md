@@ -1,6 +1,8 @@
 # Lift log
 
-A workout tracker for the web and phones. It works offline, installs to the home screen, and syncs between devices once accounts are switched on.
+A workout tracker for the web and phones. It works offline, installs to the home screen, and syncs between devices when you sign in.
+
+**Live app:** https://nikhil-siva.github.io/lift-log/
 
 ## Run it on your computer
 
@@ -29,7 +31,7 @@ This repository is already connected to its own Supabase project through `.env.p
 2. Put your own `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in `.env.production`, or set them as environment variables, which take priority.
 3. Deploy.
 
-**Or use GitHub Pages, which is free for public repositories.** Set **Settings > Pages > Source** to "GitHub Actions". Under **Settings > Secrets and variables > Actions > Variables**, add `PAGES` = `true`. Every push to `main` then deploys. The security headers in `vercel.json` apply only on Vercel.
+**Or use GitHub Pages, which is free for public repositories.** Set **Settings > Pages > Source** to "GitHub Actions". Every push to `main` then deploys. The security headers in `vercel.json` apply only on Vercel.
 
 ### 3. Connect the two
 
