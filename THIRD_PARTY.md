@@ -4,7 +4,8 @@
 |---|---|---|
 | react-native-body-highlighter by Hicham ELABBASSI | Muscle map outlines (`src/data/bodies.json`) | MIT |
 | free-exercise-db by yuhonas | Exercise names, muscles and equipment (`src/data/catalog.json`) | Unlicense (public domain) |
-| Outfit | Typeface | SIL Open Font License 1.1 |
+| Michroma, by the Michroma Project Authors | Headings and numbers | SIL Open Font License 1.1 |
+| Oxanium, by the Oxanium Project Authors | Text | SIL Open Font License 1.1 |
 | Lucide | Icons | ISC |
 | React, Supabase JS, Vite | App framework, accounts, build | MIT |
 

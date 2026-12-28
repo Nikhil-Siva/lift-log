@@ -1,4 +1,4 @@
-# Lift log
+# XRT/EXERT
 
 A workout tracker for the web and phones. It works offline, installs to the home screen, and syncs between devices when you sign in.
 
@@ -43,7 +43,7 @@ In Supabase, open **Authentication > URL Configuration**. Set the Site URL to yo
 - **Google sign-in:** the button is hidden. To use it, turn on the Google provider in Supabase, then set `VITE_GOOGLE_SIGN_IN=true` in Vercel.
 - **Custom database domain:** if you use one, add it to `connect-src` in `vercel.json`.
 - **Legal:** read `public/privacy.html` and `public/terms.html`, which are plain-language drafts and not legal advice. Set `VITE_CONTACT_EMAIL` so they show how to reach you. The app stores body weight, which some laws treat as health data.
-- **Name:** "Lift log" is a placeholder. Change it in `index.html`, `vite.config.ts` and `public/icon.svg`.
+- **Name:** set in `index.html`, `vite.config.ts` and `src/App.tsx`. The repo, web address and storage keys still say `lift-log`, because changing them would cut off installed apps and saved workouts.
 
 ## How it scales
 

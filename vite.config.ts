@@ -13,6 +13,6 @@ export default defineConfig(({ mode }) => ({
   base: './',
   build: { outDir: mode === 'preview' ? 'dist-preview' : 'dist', target: 'es2022' },
   plugins: [react(), legal(mode, mode === 'preview' ? 'dist-preview' : 'dist'), mode !== 'preview' && VitePWA({ registerType: 'autoUpdate', includeAssets: ['icon.svg', 'icon-180.png'], workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },
-    manifest: { name: 'Lift log', short_name: 'Lift log', description: 'Plan your split, log every set and see your progress.', display: 'standalone', orientation: 'portrait', background_color: '#0b0910', theme_color: '#0b0910', start_url: './#today', icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] } })],
+    manifest: { name: 'XRT/EXERT', short_name: 'XRT/EXERT', description: 'Plan your split, log every set and see your progress.', display: 'standalone', orientation: 'portrait', background_color: '#0b0910', theme_color: '#0b0910', start_url: './#today', icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] } })],
   test: { include: ['tests/**/*.test.ts'] },
 }));

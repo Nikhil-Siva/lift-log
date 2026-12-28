@@ -38,7 +38,7 @@ export function Today() {
         ) : (
           <section className="sunny start">
             <div className="orb"><span>{p.name}</span><span className="row gap6"><Timer size={16} />{liftMinutes(d)} lift + {d.cardioMin} cardio</span></div>
-            <div className="row between" style={{ alignItems: 'end' }}><h1 style={{ fontSize: 'clamp(32px,9vw,42px)' }}>{d.name}</h1><p className="end sm nowrap">{plural(d.items.length, 'exercise')}<br />{d.items.reduce((a, i) => a + i.sets, 0)} hard sets</p></div>
+            <div className="row between" style={{ alignItems: 'end' }}><h1 style={{ fontSize: 'clamp(19px,5.6vw,27px)' }}>{d.name}</h1><p className="end sm nowrap">{plural(d.items.length, 'exercise')}<br />{d.items.reduce((a, i) => a + i.sets, 0)} hard sets</p></div>
             {dayMinutes(d) > p.capMin && <p className="sm">This day runs about {dayMinutes(d) - p.capMin} min over your {p.capMin}-minute limit. Trim it in Plan.</p>}
             {done ? <div className="row wrap"><button className="btn grow" onClick={() => setOpen(done)}><Check size={18} />Done. See the log</button><button className="btn ghost" onClick={begin}>Repeat</button></div>
               : <button className="btn cta full" onClick={begin}><Play size={18} fill="currentColor" />Start workout</button>}
@@ -60,5 +60,5 @@ export function Today() {
 }
 function Resume({ live }: { live: Session }) {
   const now = useNow(), done = live.entries.reduce((a, e) => a + e.sets.filter((x) => x.done).length, 0);
-  return <section className="sunny start"><div className="orb"><span>In progress</span><span className="num">{clock(now - live.startedAt)}</span></div><div><h1 style={{ fontSize: 38 }}>{live.name}</h1><p className="sm">{plural(done, 'set')} logged</p></div><a className="btn cta full" href="#workout"><Play size={18} fill="currentColor" />Continue</a></section>;
+  return <section className="sunny start"><div className="orb"><span>In progress</span><span className="num">{clock(now - live.startedAt)}</span></div><div><h1 style={{ fontSize: 25 }}>{live.name}</h1><p className="sm">{plural(done, 'set')} logged</p></div><a className="btn cta full" href="#workout"><Play size={18} fill="currentColor" />Continue</a></section>;
 }

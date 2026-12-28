@@ -16,6 +16,7 @@ import { NewPassword, You } from './screens/You';
 const TABS = [['today', 'Today', House], ['plan', 'Plan', LayoutList], ['library', 'Exercises', Dumbbell], ['history', 'History', CalendarDays], ['progress', 'Progress', ChartNoAxesColumn]] as const;
 const read = () => { const h = location.hash.slice(1); return [...TABS.map((t) => t[0] as string), 'you', 'workout'].includes(h) ? h : 'today'; };
 export const Mark = () => <span className="mark" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M2 8.5v5M5.5 5v12M16.5 5v12M20 8.5v5M5.5 11h11" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg></span>;
+export const Brand = () => <span className="brand"><Mark /><span className="word">XRT/EXERT</span></span>;
 export function App() {
   const [view, setView] = useState(read), ready = useStore((s) => s.ready), on = useStore((s) => s.settings.onboarded), theme = useStore((s) => s.settings.theme), live = useStore((s) => !!s.live), toast = useStore((s) => s.toast), sync = useStore((s) => s.sync), recovery = useStore((s) => s.recovery), [wait, setWait] = useState(!!claudeHost());
   useEffect(() => { const f = () => { setView(read()); window.scrollTo(0, 0); }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
@@ -29,7 +30,7 @@ export function App() {
   if (!on) return <><Backdrop view="welcome" /><Onboarding />{T}</>;
   if (view === 'workout') return <><Backdrop view={view} /><Live />{T}</>;
   const n = TABS.findIndex((t) => t[0] === view);
-  return <><Backdrop view={view} /><main className="app"><header className="top"><Mark /><div className="row">{live && view !== 'today' && <a className="chip on" href="#workout">Back to workout</a>}<a className={`round ${view === 'you' ? 'on' : ''}`} href="#you" aria-label="You and settings"><User size={20} /></a></div></header>
+  return <><Backdrop view={view} /><main className="app"><header className={`top ${live && view !== 'today' ? 'live-on' : ''}`}><Brand /><div className="row">{live && view !== 'today' && <a className="chip on" href="#workout">Back to workout</a>}<a className={`round ${view === 'you' ? 'on' : ''}`} href="#you" aria-label="You and settings"><User size={20} /></a></div></header>
     <div className="view" key={view}>{view === 'plan' ? <Plan /> : view === 'library' ? <Library /> : view === 'history' ? <History /> : view === 'progress' ? <Progress /> : view === 'you' ? <You /> : <Today />}</div></main><div className="fade" />
     <nav className="nav" aria-label="Main">{n >= 0 && <i style={{ ['--n' as string]: n }} />}{TABS.map(([k, t, I]) => <a key={k} href={'#' + k} aria-current={view === k ? 'page' : undefined}><I size={22} strokeWidth={1.8} aria-hidden />{t}</a>)}</nav>{T}</>;
 }
