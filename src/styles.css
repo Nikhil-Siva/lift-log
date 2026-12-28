@@ -82,6 +82,8 @@ dialog::backdrop{background:rgba(8,5,12,.5);animation:show .3s both}
 .big{letter-spacing:.015em;line-height:1}.big small{font-size:.38em;letter-spacing:0;font-weight:500;margin-left:.25em;opacity:.75}
 .empty{padding:34px 18px;text-align:center;display:grid;gap:10px;justify-items:center}
 
+.fresh{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:0 18px;margin:-6px 0 16px;border-radius:25px;background:var(--cta);color:var(--hotink);animation:pop .4s var(--spring) both}.fresh b{font-weight:700}
+
 /* today */
 .today,.today .side{display:grid;gap:14px;align-content:start;grid-template-columns:minmax(0,1fr)}.today .side button.card{width:100%}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:end}

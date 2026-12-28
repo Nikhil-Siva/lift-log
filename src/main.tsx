@@ -2,6 +2,7 @@ import { Component, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { boot } from './lib/sync';
+import { watchForUpdates } from './lib/update';
 import './styles.css';
 
 class Guard extends Component<{ children: ReactNode }, { bad: boolean }> {
@@ -10,3 +11,4 @@ class Guard extends Component<{ children: ReactNode }, { bad: boolean }> {
 }
 createRoot(document.getElementById('root')!).render(<Guard><App /></Guard>);
 boot().catch((e) => console.error('Sync start failed', e));
+void watchForUpdates();

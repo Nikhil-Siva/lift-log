@@ -1,8 +1,9 @@
-import { CalendarDays, ChartNoAxesColumn, Dumbbell, House, LayoutList, User } from 'lucide-react';
+import { CalendarDays, ChartNoAxesColumn, Dumbbell, House, LayoutList, RefreshCw, User } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { getState, patch, useStore } from './lib/store';
 import { claudeHost } from './lib/sync';
 import { makeGrain, paint } from './lib/thermal';
+import { applyUpdate } from './lib/update';
 import { Backdrop } from './ui/Backdrop';
 import { History } from './screens/History';
 import { Library } from './screens/Library';
@@ -18,7 +19,7 @@ const read = () => { const h = location.hash.slice(1); return [...TABS.map((t) =
 export const Mark = () => <span className="mark word" aria-hidden="true">XRT</span>;
 export const Brand = () => <span className="brand" role="img" aria-label="XRT/EXERT"><Mark /><span className="word name" aria-hidden="true">/EXERT</span></span>;
 export function App() {
-  const [view, setView] = useState(read), ready = useStore((s) => s.ready), on = useStore((s) => s.settings.onboarded), theme = useStore((s) => s.settings.theme), live = useStore((s) => !!s.live), toast = useStore((s) => s.toast), sync = useStore((s) => s.sync), recovery = useStore((s) => s.recovery), [wait, setWait] = useState(!!claudeHost());
+  const [view, setView] = useState(read), ready = useStore((s) => s.ready), on = useStore((s) => s.settings.onboarded), theme = useStore((s) => s.settings.theme), live = useStore((s) => !!s.live), update = useStore((s) => !!s.update), toast = useStore((s) => s.toast), sync = useStore((s) => s.sync), recovery = useStore((s) => s.recovery), [wait, setWait] = useState(!!claudeHost());
   useEffect(() => { const f = () => { setView(read()); window.scrollTo(0, 0); }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
   const look = useStore((s) => `${s.settings.temperature}|${s.settings.gradient}|${s.settings.motion}`);
   useLayoutEffect(() => { makeGrain(); }, []);
@@ -31,6 +32,7 @@ export function App() {
   if (view === 'workout') return <><Backdrop view={view} /><Live />{T}</>;
   const n = TABS.findIndex((t) => t[0] === view);
   return <><Backdrop view={view} /><main className="app"><header className={`top ${live && view !== 'today' ? 'live-on' : ''}`}><Brand /><div className="row">{live && view !== 'today' && <a className="chip on" href="#workout">Back to workout</a>}<a className={`round ${view === 'you' ? 'on' : ''}`} href="#you" aria-label="You and settings"><User size={20} /></a></div></header>
+    {update && !live && <button className="fresh" onClick={applyUpdate}><RefreshCw size={18} aria-hidden /><span className="grow">New version ready</span><b>Update</b></button>}
     <div className="view" key={view}>{view === 'plan' ? <Plan /> : view === 'library' ? <Library /> : view === 'history' ? <History /> : view === 'progress' ? <Progress /> : view === 'you' ? <You /> : <Today />}</div></main><div className="fade" />
     <nav className="nav" aria-label="Main">{n >= 0 && <i style={{ ['--n' as string]: n }} />}{TABS.map(([k, t, I]) => <a key={k} href={'#' + k} aria-current={view === k ? 'page' : undefined}><I size={22} strokeWidth={1.8} aria-hidden />{t}</a>)}</nav>{T}</>;
 }
