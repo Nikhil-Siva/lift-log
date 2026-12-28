@@ -15,6 +15,8 @@ It works straight away with no accounts. Data stays in the browser.
 
 ## Put it online
 
+This repository is already connected to its own Supabase project through `.env.production`, and step 1 has been done there. Follow these steps to set up a separate copy.
+
 ### 1. Create the database (Supabase)
 
 1. Create a project at supabase.com.
@@ -24,10 +26,10 @@ It works straight away with no accounts. Data stays in the browser.
 ### 2. Host the app (Vercel, or any static host)
 
 1. Put this folder in a GitHub repository and import it in Vercel. The build command is `npm run build` and the output folder is `dist`.
-2. Add two environment variables: `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
+2. Put your own `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in `.env.production`, or set them as environment variables, which take priority.
 3. Deploy.
 
-**Or use GitHub Pages, which is free for public repositories.** Set **Settings > Pages > Source** to "GitHub Actions". Under **Settings > Secrets and variables > Actions > Variables**, add `PAGES` = `true` plus the same two variables. Every push to `main` then deploys. The security headers in `vercel.json` apply only on Vercel.
+**Or use GitHub Pages, which is free for public repositories.** Set **Settings > Pages > Source** to "GitHub Actions". Under **Settings > Secrets and variables > Actions > Variables**, add `PAGES` = `true`. Every push to `main` then deploys. The security headers in `vercel.json` apply only on Vercel.
 
 ### 3. Connect the two
 
