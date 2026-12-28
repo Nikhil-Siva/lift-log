@@ -15,8 +15,8 @@ import { NewPassword, You } from './screens/You';
 
 const TABS = [['today', 'Today', House], ['plan', 'Plan', LayoutList], ['library', 'Exercises', Dumbbell], ['history', 'History', CalendarDays], ['progress', 'Progress', ChartNoAxesColumn]] as const;
 const read = () => { const h = location.hash.slice(1); return [...TABS.map((t) => t[0] as string), 'you', 'workout'].includes(h) ? h : 'today'; };
-export const Mark = () => <span className="mark" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M2 8.5v5M5.5 5v12M16.5 5v12M20 8.5v5M5.5 11h11" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg></span>;
-export const Brand = () => <span className="brand"><Mark /><span className="word">XRT/EXERT</span></span>;
+export const Mark = () => <span className="mark word" aria-hidden="true">XRT</span>;
+export const Brand = () => <span className="brand" role="img" aria-label="XRT/EXERT"><Mark /><span className="word name" aria-hidden="true">/EXERT</span></span>;
 export function App() {
   const [view, setView] = useState(read), ready = useStore((s) => s.ready), on = useStore((s) => s.settings.onboarded), theme = useStore((s) => s.settings.theme), live = useStore((s) => !!s.live), toast = useStore((s) => s.toast), sync = useStore((s) => s.sync), recovery = useStore((s) => s.recovery), [wait, setWait] = useState(!!claudeHost());
   useEffect(() => { const f = () => { setView(read()); window.scrollTo(0, 0); }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
