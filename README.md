@@ -27,6 +27,8 @@ It works straight away with no accounts. Data stays in the browser.
 2. Add two environment variables: `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
 3. Deploy.
 
+**Or use GitHub Pages, which is free for public repositories.** Set **Settings > Pages > Source** to "GitHub Actions". Under **Settings > Secrets and variables > Actions > Variables**, add `PAGES` = `true` plus the same two variables. Every push to `main` then deploys. The security headers in `vercel.json` apply only on Vercel.
+
 ### 3. Connect the two
 
 In Supabase, open **Authentication > URL Configuration**. Set the Site URL to your live address, and add the same address to the redirect list.
