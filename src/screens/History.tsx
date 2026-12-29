@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { exercise, remove, save, toast, useStore } from '../lib/store';
 import { dayKey, tonnage, weekday, workSets } from '../lib/engine';
+import { placeName } from '../lib/felt';
 import { clock, date, fromUnit, plural, toUnit, useUnits } from '../lib/format';
 import type { Session } from '../lib/types';
 import { NumInput, Sheet } from '../ui/kit';
@@ -24,7 +25,7 @@ export function SessionSheet({ id, onClose }: { id: string; onClose: () => void 
     <div className="stats"><div className="stat"><b>{clock((s.endedAt ?? s.startedAt) - s.startedAt)}</b><span>total</span></div><div className="stat"><b>{s.entries.reduce((a, e) => a + workSets(e).length, 0)}</b><span>hard sets</span></div><div className="stat"><b>{big(tonnage(s))}</b><span>{u} lifted</span></div></div>
     {!!s.prs?.length && <div className="card glow"><h3>Records</h3>{s.prs.map((p) => <p className="row between" key={p.exId}><span>{exercise(p.exId)?.name}</span><span>{p.type === 'weight' ? w(p.value) : `${big(p.value)} ${u} est. max`}</span></p>)}</div>}
     <div className="list">{s.entries.map((e, ei) => <div key={e.id} style={{ padding: '12px 0' }} className="col gap6"><h3>{exercise(e.exId)?.name ?? 'Removed exercise'}</h3>{edit ? e.sets.map((y, si) => <div className="row" key={y.id}><span className="sm dim" style={{ width: 70 }}>{y.kind === 'work' ? 'Work' : y.kind === 'warmup' ? 'Warm-up' : y.kind === 'drop' ? 'Drop' : 'Rest-pause'}</span><span className="field grow"><NumInput aria-label={`Weight, ${u}`} value={y.kg == null ? null : toUnit(y.kg, u)} set={(n) => set(ei, si, { kg: n == null ? 0 : fromUnit(n, u) })} /></span><span className="field grow"><NumInput aria-label="Reps" value={y.reps} set={(n) => set(ei, si, { reps: Math.round(n ?? 0) })} /></span><button className="round sm" aria-label="Delete set" onClick={() => { save('session', { ...s, entries: s.entries.map((x, i) => (i === ei ? { ...x, sets: x.sets.filter((_, j) => j !== si) } : x)).filter((x) => x.sets.length) }); toast('Set deleted.', () => save('session', s)); }}><Trash2 size={16} /></button></div>)
-      : <p className="num">{e.sets.filter((y) => y.kind !== 'warmup').map((y) => `${toUnit(y.kg ?? 0, u)} × ${y.reps}${y.kind === 'drop' ? ' drop' : y.kind === 'restpause' ? ' rest-pause' : ''}`).join(', ') || 'Warm-up only'}</p>}{e.note && <p className="sm dim">{e.note}</p>}</div>)}
+      : <p className="num">{e.sets.filter((y) => y.kind !== 'warmup').map((y) => `${toUnit(y.kg ?? 0, u)} × ${y.reps}${y.kind === 'drop' ? ' drop' : y.kind === 'restpause' ? ' rest-pause' : ''}`).join(', ') || 'Warm-up only'}</p>}{e.felt?.place && <p className="sm dim">Felt in: {placeName(e.felt.place, exercise(e.exId)).toLowerCase()}</p>}{e.note && <p className="sm dim">{e.note}</p>}</div>)}
       {s.cardio && <div style={{ padding: '12px 0' }}><h3>{s.cardio.type}</h3><p>{s.cardio.min} min{s.cardio.km ? `, ${s.cardio.km} km` : ''}{s.cardio.bpm ? `, ${s.cardio.bpm} bpm` : ''}</p></div>}</div>
     {s.note && <p>{s.note}</p>}<button className="btn danger" onClick={() => { remove('session', s.id); onClose(); toast('Workout deleted.', () => save('session', s)); }}><Trash2 size={17} />Delete workout</button></div></Sheet>;
 }

@@ -1,17 +1,17 @@
 import { useSyncExternalStore } from 'react';
 import { allRecords, clearRecords, kvGet, kvSet, putRecords } from './idb';
 import { builtIn, BUILT_IN } from './exercises';
-import type { BodyLog, Exercise, Kind, Program, Rec, Session, Settings } from './types';
+import type { BodyLog, Exercise, Kind, PainLog, Program, Rec, Session, Settings } from './types';
 
-export const DEFAULTS: Settings = { id: 'me', onboarded: false, name: '', unit: 'kg', theme: 'auto', figure: 'male', activeProgramId: null, goal: 'muscle', level: 'some', equipment: 'gym', sound: true, barKg: 20, step: 2.5, gradient: true, temperature: 58, glass: null, grain: 40, reactive: true, motion: true };
+export const DEFAULTS: Settings = { id: 'me', onboarded: false, name: '', unit: 'kg', theme: 'auto', figure: 'male', activeProgramId: null, goal: 'muscle', level: 'some', equipment: 'gym', sound: true, barKg: 20, step: 2.5, askFelt: true, gradient: true, temperature: 58, glass: null, grain: 40, reactive: true, motion: true };
 export interface State {
-  ready: boolean; settings: Settings; programs: Program[]; sessions: Session[]; body: BodyLog[]; custom: Exercise[];
+  ready: boolean; settings: Settings; programs: Program[]; sessions: Session[]; body: BodyLog[]; pain: PainLog[]; custom: Exercise[];
   live: Session | null; rest: { until: number; total: number } | null; toast: { id: number; text: string; undo?: () => void } | null;
   recovery?: boolean; burst?: number; update?: boolean; planDay?: number | null;
   sync: { mode: 'device' | 'account' | 'claude'; status: 'idle' | 'syncing' | 'offline' | 'error'; email?: string; at?: number; message?: string };
 }
 let recs = new Map<string, Rec>();
-let state: State = { ready: false, settings: DEFAULTS, programs: [], sessions: [], body: [], custom: [], live: null, rest: null, toast: null, sync: { mode: 'device', status: 'idle' } };
+let state: State = { ready: false, settings: DEFAULTS, programs: [], sessions: [], body: [], pain: [], custom: [], live: null, rest: null, toast: null, sync: { mode: 'device', status: 'idle' } };
 const subs = new Set<() => void>(), dirtySubs = new Set<() => void>();
 const emit = () => subs.forEach((f) => f());
 export const getState = () => state;
@@ -25,7 +25,7 @@ function derive(kinds: Set<Kind>) {
   if (kinds.has('settings')) p.settings = { ...DEFAULTS, ...(of<Settings>('settings')[0] ?? {}) };
   if (kinds.has('program')) p.programs = of<Program>('program').sort((a, b) => a.createdAt - b.createdAt);
   if (kinds.has('session')) p.sessions = of<Session>('session').sort((a, b) => b.startedAt - a.startedAt);
-  if (kinds.has('body')) p.body = of<BodyLog>('body').sort((a, b) => a.date.localeCompare(b.date));
+  if (kinds.has('body')) { const all = of<BodyLog | PainLog>('body'), hurt = (x: BodyLog | PainLog): x is PainLog => 'pain' in x && !!x.pain; p.body = all.filter((x): x is BodyLog => !hurt(x)).sort((a, b) => a.date.localeCompare(b.date)); p.pain = all.filter(hurt).sort((a, b) => b.pain.at - a.pain.at); }
   if (kinds.has('exercise')) p.custom = of<Exercise>('exercise').sort((a, b) => a.name.localeCompare(b.name));
   patch(p);
 }
@@ -36,7 +36,7 @@ export async function load() {
   let live: Session | undefined, rest: State['rest'] | undefined; try { live = await kvGet<Session>('live'); rest = await kvGet<State['rest']>('rest'); } catch { /* same */ }
   patch({ ready: true, live: live ?? null, rest: rest && rest.until > Date.now() ? rest : null });
 }
-interface KindData { program: Program; session: Session; exercise: Exercise; body: BodyLog; settings: Settings }
+interface KindData { program: Program; session: Session; exercise: Exercise; body: BodyLog | PainLog; settings: Settings }
 /** Every change goes through here: memory first, then disk, then the sync queue. */
 export function save<K extends Kind>(kind: K, items: KindData[K] | KindData[K][]) {
   const now = Date.now();

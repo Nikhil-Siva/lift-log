@@ -22,18 +22,27 @@ export interface Program { id: string; name: string; about?: string; capMin: num
 
 export type SetKind = 'warmup'|'work'|'drop'|'restpause';
 export interface LoggedSet { id: string; kind: SetKind; kg: number|null; reps: number|null; rir: number|null; done: boolean; skipped?: boolean; at?: number }
-export interface Entry { id: string; exId: string; plan: PlanItem; group: number; sets: LoggedSet[]; note?: string }
+/** Parts of the body map a person can point at. */
+export type Place = 'chest'|'front_delt'|'rear_delt'|'traps'|'mid_back'|'lats'|'lower_back'|'biceps'|'triceps'|'forearms'|'abs'|'glutes'|'quads'|'hamstrings'|'adductors'|'calves'|'shins'|'neck';
+/** Where an exercise was felt. place null: asked, but not answered. */
+export interface Felt { at: number; place: Place|'none'|null; ok: boolean; fix?: string }
+export interface Entry { id: string; exId: string; plan: PlanItem; group: number; sets: LoggedSet[]; note?: string; felt?: Felt; /** Chosen in Felt It: use this exercise next time. */ next?: string }
 export interface Cardio { type: string; min: number; km?: number|null; bpm?: number|null }
 export interface PR { exId: string; type: 'weight'|'e1rm'; value: number; prev: number }
 export interface Session {
   id: string; programId?: string; dayId?: string; name: string; startedAt: number; endedAt: number|null;
   capMin: number; cardioTarget: number; cardioStartedAt?: number|null; entries: Entry[]; cardio: Cardio|null; prs?: PR[]; note?: string; sample?: boolean;
 }
+export type Spot = 'neck'|'shoulder'|'elbow'|'wrist'|'lower_back'|'hip'|'knee'|'ankle'|'chest'|'upper_back'|'upper_arm'|'forearm'|'stomach'|'glute'|'front_thigh'|'back_thigh'|'inner_thigh'|'calf'|'foot';
+export type Side = 'left'|'right'|'both';
+export interface Pain { at: number; spot: Spot; side?: Side; /** 1 mild, 2 moderate, 3 sharp */ level: 1|2|3; signs: string[]; exId?: string }
+/** A pain note. Stored as a body log with no weight, so it syncs and backs up with no change to the database. */
+export interface PainLog { id: string; date: string; kg: null; pain: Pain; sample?: boolean }
 export interface BodyLog { id: string; date: string; kg: number|null; waist?: number|null; chest?: number|null; arm?: number|null; thigh?: number|null; sample?: boolean }
 export interface Settings {
   id: 'me'; onboarded: boolean; name: string; unit: 'kg'|'lb'; theme: 'auto'|'light'|'dark'; figure: 'male'|'female';
   activeProgramId: string|null; goal: 'muscle'|'strength'|'general'; level: 'new'|'some'|'advanced'; equipment: 'gym'|'dumbbells';
-  sound: boolean; barKg: number; step: number;
+  sound: boolean; barKg: number; step: number; /** Ask where an exercise was felt, during the rest after its last set. */ askFelt: boolean;
   /** Look: thermal gradient on or off, 0 (ice) to 100 (furnace), whether training warms it, and whether things move. */
   gradient: boolean; temperature: number; /** 0 solid to 100 clear. null: not chosen, so follow the device's transparency setting. */ glass: number | null; /** 0 smooth to 100 coarse and frosted */ grain: number; reactive: boolean; motion: boolean;
 }
