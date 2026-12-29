@@ -12,4 +12,5 @@ jobs:
       - run: npm run build
       - run: ./tests/db.sh
       - run: node tests/week.mjs
+      - run: node tests/bodies.mjs
       - run: node tests/feel.mjs
