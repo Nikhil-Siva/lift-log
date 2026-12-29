@@ -54,8 +54,9 @@ export function remove(kind: Kind, ids: string | string[]) {
   commit(rs); if (rs.some((r) => r.dirty)) dirtySubs.forEach((f) => f());
 }
 function commit(rs: Rec[]) {
-  if (!rs.length) return; rs.forEach((r) => recs.set(r.key, r)); derive(new Set(rs.map((r) => r.kind)));
-  putRecords(rs).catch(() => toast('This device is out of storage. Export a backup in Settings.'));
+  if (!rs.length) return; rs.forEach((r) => recs.set(r.key, r));
+  putRecords(rs).catch(() => toast('This device is out of storage. Export a backup in Settings.')); // disk first, then redraw
+  derive(new Set(rs.map((r) => r.kind)));
 }
 /* --- used by sync --- */
 export const dirtyRecords = () => [...recs.values()].filter((r) => r.dirty);
@@ -69,8 +70,8 @@ export async function wipe() { recs.clear(); await clearRecords(); await kvSet('
 
 /* --- helpers --- */
 export const setSettings = (p: Partial<Settings>) => save('settings', { ...state.settings, ...p });
-export const setLive = (s: Session | null) => { patch({ live: s }); kvSet('live', s ?? undefined).catch(() => {}); };
-export const setRest = (r: State['rest']) => { patch({ rest: r }); kvSet('rest', r ?? undefined).catch(() => {}); };
+export const setLive = (s: Session | null) => { kvSet('live', s ?? undefined).catch(() => {}); patch({ live: s }); };
+export const setRest = (r: State['rest']) => { kvSet('rest', r ?? undefined).catch(() => {}); patch({ rest: r }); };
 export const exercise = (id: string): Exercise | undefined => builtIn(id) ?? state.custom.find((e) => e.id === id);
 export const allExercises = () => [...state.custom, ...BUILT_IN];
 export const activeProgram = (s: State = state) => s.programs.find((p) => p.id === s.settings.activeProgramId) ?? s.programs[0] ?? null;
