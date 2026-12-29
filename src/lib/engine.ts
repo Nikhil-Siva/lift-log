@@ -57,6 +57,8 @@ export function lastEntry(sessions: Session[], exId: string, before = Infinity):
     for (const entry of s.entries) if (entry.exId === exId && workSets(entry).length) best = { entry, at: s.startedAt };
   return best;
 }
+/** The entry to base new weights on. Lighter workouts from a first week back are passed over, so old weights return afterwards. */
+export const planEntry = (sessions: Session[], exId: string) => lastEntry(sessions.filter((s) => !s.ease), exId) ?? lastEntry(sessions, exId);
 export function exerciseHistory(sessions: Session[], exId: string) {
   return sessions.flatMap((s) => s.entries.filter((e) => e.exId === exId && workSets(e).length).map((entry) => ({ entry, at: s.startedAt, sessionId: s.id })))
     .sort((a, b) => a.at - b.at);
@@ -109,7 +111,7 @@ export function makeEntry(i: PlanItem, group: number, ex: Exercise | undefined, 
   return { id: uid(), exId: i.exId, plan: { ...i }, group, sets };
 }
 export function startSession(p: Program, d: Day, ex: Lookup, sessions: Session[], step: number, now = Date.now()): Session {
-  const entries = groups(d.items).flatMap((g, n) => g.map((i) => makeEntry(i, n, ex(i.exId), lastEntry(sessions, i.exId)?.entry, step)));
+  const entries = groups(d.items).flatMap((g, n) => g.map((i) => makeEntry(i, n, ex(i.exId), planEntry(sessions, i.exId)?.entry, step)));
   return { id: uid(), programId: p.id, dayId: d.id, name: d.name, startedAt: now, endedAt: null, capMin: p.capMin, cardioTarget: d.cardioMin, entries, cardio: null };
 }
 export interface Step { entry: number; set: number; restAfter: number }
@@ -159,11 +161,13 @@ export const weekday = (t: number | Date) => (new Date(t).getDay() + 6) % 7;
 export const weekStart = (t: number | Date) => { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - weekday(d)); return d.getTime(); };
 export const addDays = (t: number, n: number) => { const d = new Date(t); d.setDate(d.getDate() + n); return d.getTime(); };
 export const inWeek = (ss: Session[], start: number) => ss.filter((s) => s.startedAt >= start && s.startedAt < addDays(start, 7));
-/** Weeks in a row that reached the planned number of sessions. The current week only counts once it is complete. */
-export function streak(ss: Session[], target: number, now = Date.now()): number {
-  if (!target) return 0; let w = weekStart(now), n = 0;
-  if (inWeek(ss, w).length >= target) n++;
-  for (w = addDays(w, -7); inWeek(ss, w).length >= target; w = addDays(w, -7)) n++;
+/** Weeks in a row that reached the planned number of sessions. The current week only counts once it is complete.
+ *  target can differ by week. null freezes a week: it neither adds to the streak nor breaks it. */
+export function streak(ss: Session[], target: number | ((week: number) => number | null), now = Date.now()): number {
+  if (!target || !ss.length) return 0; const goal = typeof target === 'function' ? target : () => target, first = weekStart(Math.min(...ss.map((s) => s.startedAt)));
+  let w = weekStart(now), n = 0; const t = goal(w);
+  if (t != null && t > 0 && inWeek(ss, w).length >= t) n++;
+  for (w = addDays(w, -7); w >= first; w = addDays(w, -7)) { const g = goal(w); if (g == null) continue; if (g <= 0 || inWeek(ss, w).length < g) break; n++; }
   return n;
 }
 export function plates(total: number, bar: number, avail: number[]): { side: number[]; left: number } {

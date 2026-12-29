@@ -3,7 +3,7 @@ import { allRecords, clearRecords, kvGet, kvSet, putRecords } from './idb';
 import { builtIn, BUILT_IN } from './exercises';
 import type { BodyLog, Exercise, Kind, PainLog, Program, Rec, Session, Settings } from './types';
 
-export const DEFAULTS: Settings = { id: 'me', onboarded: false, name: '', unit: 'kg', theme: 'auto', figure: 'male', activeProgramId: null, goal: 'muscle', level: 'some', equipment: 'gym', sound: true, barKg: 20, step: 2.5, askFelt: true, gradient: true, temperature: 58, glass: null, grain: 40, reactive: true, motion: true };
+export const DEFAULTS: Settings = { id: 'me', onboarded: false, name: '', unit: 'kg', theme: 'auto', figure: 'male', activeProgramId: null, goal: 'muscle', level: 'some', equipment: 'gym', sound: true, barKg: 20, step: 2.5, askFelt: true, moves: [], keeps: [], easeOff: 0, gradient: true, temperature: 58, glass: null, grain: 40, reactive: true, motion: true };
 export interface State {
   ready: boolean; settings: Settings; programs: Program[]; sessions: Session[]; body: BodyLog[]; pain: PainLog[]; custom: Exercise[];
   live: Session | null; rest: { until: number; total: number } | null; toast: { id: number; text: string; undo?: () => void } | null;
@@ -19,10 +19,15 @@ export const patch = (p: Partial<State>) => { state = { ...state, ...p }; emit()
 export const useStore = <T,>(sel: (s: State) => T): T => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, () => sel(state), () => sel(state));
 export const onDirty = (f: () => void) => { dirtySubs.add(f); return () => { dirtySubs.delete(f); }; };
 
+/** A damaged backup or an old copy must never be able to break the week view. */
+const day10 = (v: unknown) => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v);
+export const tidy = (s: Settings): Settings => ({ ...s, easeOff: Number(s.easeOff) || 0,
+  moves: (Array.isArray(s.moves) ? s.moves : []).filter((m) => m && day10(m.week) && typeof m.day === 'string' && (m.to === null || (Number.isInteger(m.to) && m.to >= 0 && m.to < 7))),
+  keeps: (Array.isArray(s.keeps) ? s.keeps : []).filter((k) => k && typeof k.id === 'string' && ['exams', 'travel', 'ill', 'busy'].includes(k.why) && day10(k.from) && (day10(k.to) || (k.to === null && k.why === 'ill')) && [1, 2].includes(k.perWeek) && ['gym', 'dumbbells', 'none'].includes(k.gear)) });
 function derive(kinds: Set<Kind>) {
   const of = <T,>(k: Kind) => [...recs.values()].filter((r) => r.kind === k && !r.deleted && r.data).map((r) => r.data as T);
   const p: Partial<State> = {};
-  if (kinds.has('settings')) p.settings = { ...DEFAULTS, ...(of<Settings>('settings')[0] ?? {}) };
+  if (kinds.has('settings')) p.settings = tidy({ ...DEFAULTS, ...(of<Settings>('settings')[0] ?? {}) });
   if (kinds.has('program')) p.programs = of<Program>('program').sort((a, b) => a.createdAt - b.createdAt);
   if (kinds.has('session')) p.sessions = of<Session>('session').sort((a, b) => b.startedAt - a.startedAt);
   if (kinds.has('body')) { const all = of<BodyLog | PainLog>('body'), hurt = (x: BodyLog | PainLog): x is PainLog => 'pain' in x && !!x.pain; p.body = all.filter((x): x is BodyLog => !hurt(x)).sort((a, b) => a.date.localeCompare(b.date)); p.pain = all.filter(hurt).sort((a, b) => b.pain.at - a.pain.at); }

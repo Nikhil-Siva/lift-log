@@ -14,3 +14,4 @@ jobs:
       - run: node tests/week.mjs
       - run: node tests/bodies.mjs
       - run: node tests/feel.mjs
+      - run: node tests/flex.mjs

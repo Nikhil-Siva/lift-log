@@ -159,7 +159,7 @@ function Finish({ s, left, onClose }: { s: Session; left: number; onClose: () =>
   const { sessions, programs } = useStore((x) => x), { big, u, w } = useUnits(), [note, setNote] = useState(s.note ?? ''), [drop, setDrop] = useState(false), [keep, setKeep] = useState(false);
   const clean: Session = { ...s, endedAt: Date.now(), note: note.trim() || undefined, cardioStartedAt: null, entries: s.entries.map((e) => ({ ...e, sets: e.sets.filter((x) => x.done) })).filter((e) => e.sets.length) };
   const prs = findPRs(clean, sessions), sets = clean.entries.reduce((a, e) => a + workSets(e).length, 0), any = clean.entries.length > 0 || !!s.cardio, prog = programs.find((p) => p.id === s.programId), day = prog?.days.find((d) => d.id === s.dayId);
-  const changed = !!day && s.entries.map((e) => e.next ?? e.exId).join() !== day.items.map((i) => i.exId).join();
+  const changed = !!day && !s.part && s.entries.map((e) => e.next ?? e.exId).join() !== day.items.map((i) => i.exId).join();
   const done = () => {
     save('session', { ...clean, prs });
     if (keep && prog && day) save('program', { ...prog, days: prog.days.map((d) => (d.id !== day.id ? d : { ...d, items: s.entries.map((e, i) => ({ ...e.plan, id: uid(), exId: e.next ?? e.exId, link: s.entries[i + 1]?.group === e.group })) })) });

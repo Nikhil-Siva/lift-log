@@ -142,6 +142,12 @@ dialog::backdrop{background:rgba(8,5,12,.5);animation:show .3s both}
 .hint{display:flex;gap:8px;align-items:flex-start;font-size:15px;line-height:1.35;padding:9px 12px;border-radius:16px;background:rgba(14,7,16,.5);margin-top:4px}.hint svg{flex:none;margin-top:2px}.hint.sore{background:#fff;color:#6d0d1c}
 .foot .btn.small{padding:0 8px}
 
+/* skip or go, and keep mode */
+.nope{justify-self:center;margin:-8px 0 -10px}
+.opt.row{display:flex;gap:14px}.opt.row>svg{flex:none;color:var(--mag)}
+.verdict{border-radius:26px;padding:18px;display:grid;gap:8px;color:#fff;background:radial-gradient(95% 110% at 88% -20%,var(--ha) 0,var(--hb) 22%,var(--hc) 48%,color-mix(in oklab,var(--hd) 88%,#000) 80%,transparent 110%),color-mix(in oklab,var(--hd) 45%,#0b0810)}.verdict .disp{font-size:clamp(20px,5.6vw,26px);line-height:1.25}
+.whys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.whys .opt{align-content:start;gap:4px}
+
 /* plan */
 .days{display:grid;gap:9px;grid-template-columns:minmax(0,1fr)}.daycard{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;border-radius:26px;padding:14px 18px;min-height:72px}.daycard.rest{min-height:54px;padding-block:8px;opacity:.86}.daycard .d{font-size:15px;color:var(--ink2)}
 .edit{border-radius:26px;padding:14px 16px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}.edit .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:12px 10px;animation:slide .35s var(--ease) both}.edit label,.lab{font-size:13px;color:var(--ink2);display:grid;gap:5px}.acts{display:grid;grid-template-columns:44px 44px 1fr 1fr;gap:8px}.acts .chip{justify-content:center;padding:0 8px}.acts .danger{grid-column:1/-1;min-height:40px;text-align:center}

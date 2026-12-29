@@ -8,11 +8,13 @@ import { buildProgram, DAY_NAMES, TEMPLATES, uid } from '../lib/templates';
 import type { Day, Muscle, PlanItem, Program, Technique } from '../lib/types';
 import { VolumeBars } from '../ui/charts';
 import { Confirm, Pick, Sheet, Stepper, Switch } from '../ui/kit';
+import { keepNow } from '../lib/flex';
+import { KeepCard, KeepSheet } from './Flex';
 import { ExerciseSheet, Picker, ResearchSheet } from './Library';
 
 const copyDay = (d: Day): Day => ({ ...d, id: uid(), items: d.items.map((i) => ({ ...i, id: uid() })) });
 export function Plan() {
-  const s = useStore((x) => x), p = activeProgram(s), [day, setDay] = useState<number | null>(() => getState().planDay ?? null), [pick, setPick] = useState(false), [opts, setOpts] = useState(false), [why, setWhy] = useState(false);
+  const s = useStore((x) => x), p = activeProgram(s), [day, setDay] = useState<number | null>(() => getState().planDay ?? null), [pick, setPick] = useState(false), [opts, setOpts] = useState(false), [why, setWhy] = useState(false), [quiet, setQuiet] = useState(false), k = keepNow(s.settings.keeps, Date.now());
   useEffect(() => { patch({ planDay: null }); }, []);
   if (!p) return <div className="col gap20"><h1>Plan</h1><Templates onDone={() => {}} /></div>;
   const put = (f: Partial<Program>) => save('program', { ...p, ...f });
@@ -20,10 +22,11 @@ export function Plan() {
   const vol = programVolume(p, exercise), low = (['chest', 'lats', 'side_delts', 'biceps', 'triceps', 'quads', 'hamstrings'] as Muscle[]).filter((m) => (vol[m] ?? 0) < 4), train = p.days.filter((d) => !d.rest && d.items.length);
   return <div className="col gap20">
     <div className="row between"><div><p className="dim">Your split</p><h1>{p.name}</h1></div><button className="round" aria-label="Program options" onClick={() => setOpts(true)}><MoreHorizontal size={20} /></button></div>
-    <div className="row wrap"><button className="btn small" onClick={() => setPick(true)}><ArrowLeftRight size={16} />Change program</button><button className="btn ghost small" onClick={() => setWhy(true)}>Why this works</button></div>
+    <div className="row wrap"><button className="btn small" onClick={() => setPick(true)}><ArrowLeftRight size={16} />Change program</button><button className="btn ghost small" onClick={() => setWhy(true)}>Why this works</button>{!k && <button className="btn ghost small" onClick={() => setQuiet(true)}>Keep Mode</button>}</div>
+    {k && <><KeepCard k={k} now={Date.now()} change={() => setQuiet(true)} /><p className="sm dim">Your full plan is below, unchanged. It comes back when Keep Mode ends.</p></>}
     <div className="days">{p.days.map((d, i) => { const r = d.rest || !d.items.length, m = dayMinutes(d); return <button className={`daycard ${r ? 'rest' : ''}`} key={d.id} onClick={() => setDay(i)}><span className="d">{DAY_NAMES[i].slice(0, 3)}</span><span><h3>{r ? (d.rest ? 'Rest' : `${d.name}: empty`) : d.name}</h3>{!r && <span className="sm dim">{plural(d.items.length, 'exercise')}, {d.items.reduce((a, x) => a + x.sets, 0)} hard sets</span>}</span>{r ? <Moon size={18} opacity={.5} /> : <span className="num" style={m > p.capMin ? { color: 'var(--mag)', fontWeight: 600 } : undefined}>{m} min</span>}</button>; })}</div>
     <section className="card"><h2>Weekly sets per muscle</h2><p className="sm dim" style={{ margin: '6px 0 14px' }}>{train.length ? `${plural(train.length, 'session')} a week. ` : ''}{low.length && train.length ? `Below the floor: ${low.map((m) => MUSCLES[m].toLowerCase()).join(', ')}. They’ll grow more slowly.` : train.length ? 'Every main muscle gets enough work.' : 'Add exercises to see your balance.'}</p><VolumeBars v={vol} /></section>
-    {pick && <Sheet title="Programs" onClose={() => setPick(false)}><Templates onDone={() => setPick(false)} /></Sheet>}{opts && <Options p={p} put={put} onClose={() => setOpts(false)} />}{why && <ResearchSheet onClose={() => setWhy(false)} />}
+    {pick && <Sheet title="Programs" onClose={() => setPick(false)}><Templates onDone={() => setPick(false)} /></Sheet>}{opts && <Options p={p} put={put} onClose={() => setOpts(false)} />}{quiet && <KeepSheet keep={k} now={Date.now()} onClose={() => setQuiet(false)} />}{why && <ResearchSheet onClose={() => setWhy(false)} />}
   </div>;
 }
 function Templates({ onDone }: { onDone: () => void }) {
